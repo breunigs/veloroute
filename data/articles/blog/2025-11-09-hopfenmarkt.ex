@@ -7,13 +7,15 @@ defmodule Data.Article.Blog.Hopfenmarkt do
     do:
       "Platz soll etwas mehr zum Verweilen einladen. Direktere Fahrtbeziehungen für den Radverkehr und breitere Radwege."
 
-  def type(), do: :planned
-  def start(), do: ~d[2026Q3]
-  def stop(), do: ~d[2027Q3]
+  def type(), do: :construction
+
+  def start(), do: ~d[2026-11-16]
+  def stop(), do: ~d[2027-11-30]
+  def construction_site_id_hh(), do: [4_251_215]
 
   def tracks(), do: Data.Article.Blog.WillyBrandtStrasse.tracks()
 
-  def tags(), do: []
+  def tags(), do: ["br-mitte-01"]
 
   def map_image do
     {name(),

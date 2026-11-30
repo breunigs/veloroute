@@ -7,10 +7,12 @@ defmodule Data.Article.Blog.HammerbrookstrasseSued do
     do:
       "Durchgängige Radfahrstreifen und Protected-Bike-Lanes (2,0m–2,25m). An Bushaltestellen zwischen Gehweg und Wartefläche der Fahrgäste."
 
-  def start(), do: ~d[2026Q3]
+  def start(), do: ~d[2026-11-09]
+  def stop(), do: ~d[2028-07-31]
+  def construction_site_id_hh(), do: [4_250_594]
 
-  def type(), do: :planned
-  def tags(), do: []
+  def type(), do: :construction
+  def tags(), do: ["br-mitte-04", "br-mitte-01"]
 
   def map_image do
     {name(),

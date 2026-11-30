@@ -12,7 +12,7 @@ defmodule Data.Article.Blog.BernerStrasse do
   def stop(), do: ~d[2026-02-28]
   def construction_site_id_hh(), do: [975_658]
 
-  def type(), do: :construction
+  def type(), do: :finished
   def tags(), do: ["br-wandsbek-w3"]
 
   def tracks(), do: []

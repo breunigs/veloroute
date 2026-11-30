@@ -9,7 +9,7 @@ defmodule Data.Article.Blog.Alsenstrasse do
   def stop(), do: ~d[2026-11-13]
   def construction_site_id_hh(), do: [4_103_208]
 
-  def type(), do: :planned
+  def type(), do: :finished
 
   def tags(), do: ["radroute-16"]
 

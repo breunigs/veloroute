@@ -13,7 +13,7 @@ defmodule Data.Article.Blog.Domstrasse do
 
   def tracks(), do: Data.Article.Blog.Steinstrasse.tracks()
 
-  def tags(), do: []
+  def tags(), do: ["br-mitte-01"]
 
   def map_image do
     {name(),

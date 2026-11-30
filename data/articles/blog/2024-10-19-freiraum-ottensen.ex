@@ -7,7 +7,7 @@ defmodule Data.Article.Blog.FreiraumOttensen do
     do:
       "Die Verkehrsplanung zum autoarmen Zentrum Ottensens wurde abgeschlossen. Freiraumplanung („Gestaltung“) nach wie vor offen."
 
-  def type(), do: :planned
+  def type(), do: :construction
   def start(), do: ~d[2026-04-15]
   def stop(), do: ~d[2027-12]
 

@@ -34,6 +34,8 @@ defmodule Data.Article.Blog.SperrungRadroute12Wilhelmsburg do
        "https://www.hamburg.de/politik-und-verwaltung/bezirke/mitte/themen/planen-bauen-wohnen/bebauungsplan-entwurf-wilhelmburg-99-oeffentliche-plandiskussion-1178366"},
       {"Bebauungsplan-Entwurf Wilhelmsburg 100 „Nördliches Elbinselquartier“", ~d[2025-09],
        "https://www.hamburg.de/politik-und-verwaltung/bezirke/mitte/themen/planen-bauen-wohnen/wilhelmsburg-100-oea-1093028"},
+      {"Erläuterungen Verkehrsplanung Wilhelmsburg 100", ~d[2025-03],
+       "https://daten.transparenz.hamburg.de/Dataport.HmbTG.ZS.Webservice.GetRessource100/GetRessource100.svc/e32ac1c9-d348-425d-b282-d98bc7f19c33/Akte__000.00-04.pdf"},
       {"Bebauungsplan Wilhelmsburg 91 „Wilhelmsburger Rathausviertel“", ~d[2024-12],
        "https://suche.transparenz.hamburg.de/dataset/bebauungsplan-wilhelmsburg-91-hamburg1"},
       {"Funktionsplan Wilhelmsburger Rathausviertel", ~d[2023-08],

@@ -13,7 +13,7 @@ defmodule Data.Article.Blog.HammerbrookstrasseNord do
   def construction_site_id_hh(), do: [1_463_930, 3_866_706]
 
   def type(), do: :construction
-  def tags(), do: ["radroute-1", "8", "FR4"]
+  def tags(), do: ["br-mitte-04", "radroute-1", "8", "FR4"]
 
   def map_image do
     {name(),

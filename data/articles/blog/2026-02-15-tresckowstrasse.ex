@@ -5,7 +5,7 @@ defmodule Data.Article.Blog.Tresckowstrasse do
 
   def type(), do: :outdated
 
-  def tags(), do: []
+  def tags(), do: ["3", "radroute-3", "FR10"]
 
   def summary(),
     do:

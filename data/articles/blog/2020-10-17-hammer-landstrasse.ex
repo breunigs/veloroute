@@ -7,7 +7,7 @@ defmodule Data.Article.Blog.HammerLandstrasse do
 
   def type(), do: :outdated
 
-  def tags(), do: []
+  def tags(), do: ["FR4"]
 
   def tracks(),
     do: [

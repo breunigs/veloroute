@@ -14,6 +14,7 @@ defmodule Data.Article.Blog.BehelfsbrueckeNeueElbbruecken do
   def tags(), do: ["radroute-2", "radroute-3", "radroute-12", "br-mitte-m4", "FR6", "FR11"]
 
   def start(), do: ~d[2026-12]
+  def stop(), do: ~d[2028Q1]
 
   # def map_image do
   #   {name(),

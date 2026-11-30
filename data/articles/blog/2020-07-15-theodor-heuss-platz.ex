@@ -10,7 +10,7 @@ defmodule Data.Article.Blog.TheodorHeussPlatz do
 
   def type(), do: :finished
   def construction_site_id_hh(), do: [14495]
-  def tags(), do: ["3"]
+  def tags(), do: ["3", "radroute-2"]
 
   def links(_assigns) do
     []

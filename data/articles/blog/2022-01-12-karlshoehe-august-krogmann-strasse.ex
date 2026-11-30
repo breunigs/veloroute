@@ -8,7 +8,7 @@ defmodule Data.Article.Blog.KarlshoeheAugustKrogmannStrasse do
   def stop(), do: ~d[2025-07-18]
   def construction_site_id_hh(), do: [425_147]
 
-  def type(), do: :construction
+  def type(), do: :finished
 
   def summary(),
     do:

@@ -10,7 +10,7 @@ defmodule Data.Article.Blog.Parkstrasse do
   def stop(), do: ~d[2025-06-27]
   def construction_site_id_hh(), do: [370_339, 377_924]
 
-  def type(), do: :construction
+  def type(), do: :finished
 
   def tags(), do: ["radroute-1", "radroute-18", "1", "14"]
 

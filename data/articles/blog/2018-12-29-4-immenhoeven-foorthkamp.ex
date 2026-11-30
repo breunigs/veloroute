@@ -8,7 +8,7 @@ defmodule Data.Article.Blog.ImmenhoevenFoorthkamp do
 
   def type(), do: :finished
 
-  def tags(), do: ["4"]
+  def tags(), do: ["4", "br-nord-n9"]
 
   def links(_assigns) do
     []

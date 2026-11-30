@@ -274,6 +274,74 @@ defmodule ArticleTest do
     assert [] == overlaps, Enum.join(overlaps, "\n")
   end
 
+  test "articles tag at least one route that runs through their area" do
+    min_overlap_m = 100
+
+    routes =
+      Cache.Map.relations()
+      |> Map.values()
+      |> Enum.map(&{Article.List.find_exact(Map.Relation.name(&1)), &1})
+      |> Enum.filter(fn {art, _rel} -> art && art.route_group() end)
+      |> Enum.map(fn {art, rel} ->
+        # bridges and tunnels only pass over or under the article's area
+        segments =
+          rel
+          |> Map.Relation.ways()
+          |> Enum.uniq_by(& &1.id)
+          |> Enum.reject(&(&1.tags[:layer] in ["1", "-1"]))
+          |> Enum.flat_map(&Enum.chunk_every(&1.nodes, 2, 1, :discard))
+
+        {art, Geo.CheapRuler.bbox(Map.Relation.nodes(rel)), segments}
+      end)
+
+    missing =
+      Cache.Map.ways()
+      |> Map.values()
+      |> Enum.filter(&(&1.tags[:type] == "article" && hd(&1.nodes) == List.last(&1.nodes)))
+      |> Enum.group_by(& &1.tags[:name], & &1.nodes)
+      |> Enum.map(fn {name, polygons} -> {Article.List.find_exact(name), polygons} end)
+      |> Enum.reject(fn {art, _polygons} ->
+        !art || art.route_group() || (art.type() == :finished && art.tracks() != [])
+      end)
+      |> Parallel.map(fn {art, polygons} ->
+        bbox = polygons |> Enum.map(&Geo.CheapRuler.bbox/1) |> Geo.CheapRuler.union()
+
+        overlapping =
+          routes
+          |> Enum.filter(fn {_route, route_bbox, _segs} ->
+            Geo.CheapRuler.overlap?(bbox, route_bbox)
+          end)
+          |> Enum.map(fn {route, _route_bbox, segments} ->
+            {route, length_inside(segments, polygons)}
+          end)
+          |> Enum.filter(fn {_route, len} -> len >= min_overlap_m end)
+
+        tagged =
+          Enum.any?(overlapping, fn {route, _len} -> Util.overlap?(route.tags(), art.tags()) end)
+
+        if overlapping != [] && !tagged do
+          details =
+            Enum.map_join(overlapping, ", ", fn {r, len} -> "#{r.id()} (#{round(len)}m)" end)
+
+          "#{art.name()}: #{details}"
+        end
+      end)
+      |> Util.compact()
+      |> Enum.sort()
+
+    assert [] == missing, "articles should tag one of these routes:\n" <> Enum.join(missing, "\n")
+  end
+
+  defp length_inside(segments, polygons) do
+    segments
+    |> Enum.filter(fn [a, b] ->
+      mid = %{lon: (a.lon + b.lon) / 2, lat: (a.lat + b.lat) / 2}
+      Enum.any?(polygons, &Geo.CheapRuler.inside_polygon_euclid?(mid, &1))
+    end)
+    |> Enum.map(fn [a, b] -> Geo.CheapRuler.dist(a, b) end)
+    |> Enum.sum()
+  end
+
   defp list_historic_tracks do
     Article.List.all()
     |> Enum.flat_map(fn art -> Enum.map(art.tracks(), &{art, &1}) end)
