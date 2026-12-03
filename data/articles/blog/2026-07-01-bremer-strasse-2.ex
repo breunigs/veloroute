@@ -14,7 +14,7 @@ defmodule Data.Article.Blog.BremerStrasse2 do
   def tracks(), do: Data.Article.Blog.BremerStrasse1.tracks()
 
   def start(), do: ~d[2026-08-30]
-  def stop(), do: ~d[2026-12-18]
+  def stop(), do: ~d[2026-12-20]
   def construction_site_id_hh(), do: [3_804_594]
 
   def map_image do

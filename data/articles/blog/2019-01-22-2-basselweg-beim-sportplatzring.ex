@@ -6,7 +6,7 @@ defmodule Data.Article.Blog.BasselwegBeimSportplatzring do
 
   def title(), do: "Basselweg auf Höhe des Sportplatzring (Veloroute 2)"
 
-  def type(), do: :planned
+  def type(), do: :outdated
 
   def tags(), do: ["radroute-2", "2"]
 
