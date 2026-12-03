@@ -18,41 +18,69 @@ defmodule Util.Download do
     do: [{"user-agent", "#{Settings.r(:email)} -- basemap/asset downloader"}]
 
   defp to_file_raw(url, file, allowed_redirects) do
-    {:ok, code, headers, ref_or_body} =
-      :hackney.request(:get, url, request_headers(), "",
-        follow_redirect: false,
-        pool: false,
-        recv_timeout: :infinity,
-        connect_timeout: 30_000
-      )
+    case fetch(url, file) do
+      {:redirect, location} when allowed_redirects > 0 ->
+        url
+        |> URI.merge(location)
+        |> URI.to_string()
+        |> to_file_raw(file, allowed_redirects - 1)
 
-    case code do
-      200 ->
-        tmp = "#{file}.#{System.unique_integer([:positive])}.tmp"
+      {:redirect, _location} ->
+        {:error, "too many redirects"}
 
-        try do
-          with {:ok, handle} <- File.open(tmp, [:write, :binary, :exclusive, :delayed_write]),
-               :ok <- write_body(ref_or_body, handle),
-               :ok <- File.close(handle) do
-            File.rename(tmp, file)
-          end
-        after
-          File.rm(tmp)
-        end
-
-      redirect when redirect in [301, 302, 303, 307, 308] ->
-        maybe_close(ref_or_body)
-
-        if allowed_redirects <= 0 do
-          {:error, "too many redirects"}
-        else
-          location = get_location(headers)
-          to_file_raw(location, file, allowed_redirects - 1)
-        end
-
-      code ->
-        {:error, "unexpected status code: #{code}\nheaders: #{inspect(headers)}"}
+      result ->
+        result
     end
+  end
+
+  # hackney buffers the whole body in memory for request/5, which fails for
+  # files larger than its max_body_size. So drive the connection ourselves and
+  # stream the body to disk.
+  defp fetch(url, file) do
+    with {:ok, conn} <-
+           :hackney.connect(url,
+             pool: false,
+             recv_timeout: :infinity,
+             connect_timeout: 30_000
+           ) do
+      try do
+        with {:ok, code, headers, _conn} <-
+               :hackney.send_request(conn, {:get, request_path(url), request_headers(), ""}) do
+          case code do
+            200 ->
+              to_tmp_file(conn, file)
+
+            redirect when redirect in [301, 302, 303, 307, 308] ->
+              {:redirect, get_location(headers)}
+
+            code ->
+              {:error, "unexpected status code: #{code}\nheaders: #{inspect(headers)}"}
+          end
+        end
+      after
+        :hackney.close(conn)
+      end
+    end
+  end
+
+  defp to_tmp_file(conn, file) do
+    tmp = "#{file}.#{System.unique_integer([:positive])}.tmp"
+
+    try do
+      with {:ok, handle} <- File.open(tmp, [:write, :binary, :exclusive, :delayed_write]),
+           :ok <- write_body(conn, handle),
+           :ok <- File.close(handle) do
+        File.rename(tmp, file)
+      end
+    after
+      File.rm(tmp)
+    end
+  end
+
+  defp request_path(url) do
+    uri = URI.parse(url)
+    path = uri.path || "/"
+    if uri.query, do: "#{path}?#{uri.query}", else: path
   end
 
   defp get_location(headers) do
@@ -60,30 +88,17 @@ defmodule Util.Download do
     location
   end
 
-  defp maybe_close(ref) when is_reference(ref), do: :hackney.close(ref)
-  defp maybe_close(_body), do: :ok
-
-  # hackney returns the body directly for small responses
-  defp write_body(body, handle) when is_binary(body) do
-    IO.binwrite(handle, body)
-  end
-
-  defp write_body(ref, handle) when is_reference(ref) do
-    stream_body(ref, handle)
-  end
-
-  defp stream_body(ref, handle) do
-    case :hackney.stream_body(ref) do
+  defp write_body(conn, handle) do
+    case :hackney.stream_body(conn) do
       {:ok, data} ->
         IO.binwrite(handle, data)
-        stream_body(ref, handle)
+        write_body(conn, handle)
 
       :done ->
-        :hackney.close(ref)
         :ok
 
       {:error, reason} ->
-        {:error, "hackney stream_body failed: #{reason}"}
+        {:error, "hackney stream_body failed: #{inspect(reason)}"}
     end
   end
 end
