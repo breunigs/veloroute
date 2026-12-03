@@ -7,6 +7,18 @@ defmodule Basemap.Nominatim do
   @queries [:prepare, :search, :area]
   @queries_blocking [:prepare]
 
+  # holds the PostgreSQL cluster, i.e. the imported Nominatim database. It is
+  # mounted at the parent of the versioned data directory, so that a PostgreSQL
+  # upgrade in the image does not silently put the cluster into the container's
+  # own (ephemeral) filesystem again.
+  @pg_volume "nominatim-data"
+  @pg_home "/var/lib/postgresql"
+  @pg_locale "en_US.UTF-8"
+
+  # marks a completed import, alongside the data it describes. It holds the
+  # modification time of the .osm.pbf it was created from.
+  @pg_import_marker "#{@pg_home}/veloroute-imported-from"
+
   def export(query, where \\ :cache) when query in @queries,
     do: path(where, "export_#{query}.json.gz")
 
@@ -142,8 +154,32 @@ defmodule Basemap.Nominatim do
         container_create_new()
 
       {:ok, container} when container >= source ->
-        Logger.info("(Re)starting existing Nominatim container")
-        Util.Docker.start(@full_ref)
+        if pg_volume_mounted?() do
+          Logger.info("(Re)starting existing Nominatim container")
+          Util.Docker.start(@full_ref)
+        else
+          Logger.info("Creating new Nominatim container (database not on #{@pg_volume} volume)")
+          Util.Docker.stop_and_remove(@full_ref)
+          container_create_new()
+        end
+    end
+  end
+
+  # Containers created before the volume was mounted at the PostgreSQL home keep
+  # their database inside the container, where it is lost when it is recreated.
+  defp pg_volume_mounted?() do
+    case System.cmd(
+           "docker",
+           [
+             "inspect",
+             Util.Docker.names(@full_ref).container,
+             "--format",
+             "{{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}"
+           ],
+           stderr_to_stdout: true
+         ) do
+      {out, 0} -> String.contains?(out, "#{@pg_volume}:#{@pg_home} ")
+      _ -> false
     end
   end
 
@@ -178,7 +214,7 @@ defmodule Basemap.Nominatim do
           # to re-import Nominatim
           "--rm=false",
           "-v",
-          "nominatim-data:/var/lib/postgresql/14/main"
+          "#{@pg_volume}:#{@pg_home}"
         ],
         command_args: args ++ ["bash", script_path(:container)],
         run_as_local_user: false
@@ -186,6 +222,41 @@ defmodule Basemap.Nominatim do
       stdout: IO.stream(:stdio, :line),
       name: elem(@full_ref, 0)
     )
+  end
+
+  # PostgreSQL keeps its data in a version specific directory, so the volume is
+  # mounted at the parent and the actual directory is created here. Asking
+  # pg_lsclusters avoids hardcoding a version that an image update would move,
+  # which would silently put the database into the container itself again.
+  defp postgres_cluster_script() do
+    """
+    pg_version="$(pg_lsclusters --no-header | awk 'NR==1 { print $1 }')"
+    pg_data="$(pg_lsclusters --no-header | awk 'NR==1 { print $6 }')"
+
+    if [ "$pg_data" != "#{@pg_home}/$pg_version/main" ]; then
+      echo "expected the PostgreSQL data directory below #{@pg_home}, got $pg_data" >&2
+      exit 1
+    fi
+
+    if [ "$(stat -c %d "#{@pg_home}")" = "$(stat -c %d /)" ]; then
+      echo "#{@pg_home} is not a volume, refusing to import into the container" >&2
+      exit 1
+    fi
+
+    chown postgres:postgres "#{@pg_home}"
+
+    # the image ships a cluster with these settings, but it is hidden by our
+    # volume. Creating it here instead of letting the image do it keeps the
+    # encoding, which would otherwise default to SQL_ASCII (no locale is set).
+    if [ ! -f "$pg_data/PG_VERSION" ]; then
+      mkdir -p "$pg_data"
+      chown postgres:postgres "$(dirname "$pg_data")" "$pg_data"
+      sudo -u postgres "/usr/lib/postgresql/$pg_version/bin/initdb" \
+        --encoding=UTF8 --locale=#{@pg_locale} --pgdata="$pg_data"
+    fi
+
+    pbf_mtime="$(stat -c %Y "#{source(:container)}")"
+    """
   end
 
   defp export_script() do
@@ -210,16 +281,26 @@ defmodule Basemap.Nominatim do
     """
     set -euo pipefail
 
-    # similar to upstream start.sh but with our user id
-    if [ ! -f "/finished" ]; then
-      userdel $(getent passwd 1000 | cut -d: -f1)
+    #{postgres_cluster_script()}
+
+    # similar to upstream start.sh but with our user id. Belongs to the
+    # container, unlike the import, which belongs to the volume.
+    if [ ! -f "/configured" ]; then
+      if getent passwd 1000 > /dev/null; then
+        userdel "$(getent passwd 1000 | cut -d: -f1)"
+      fi
       useradd --create-home nominatim --uid #{Util.user_id()}
       /app/config.sh
+      touch /configured
+    fi
+
+    if [ "$(cat "#{@pg_import_marker}" 2>/dev/null || true)" != "$pbf_mtime" ]; then
+      rm -f "#{@pg_import_marker}"
       /app/init.sh
+      echo "$pbf_mtime" > "#{@pg_import_marker}"
     else
       echo "already ran Nominatim import, just rerunning queries"
     fi
-    touch /finished
 
     # export
     service postgresql start
