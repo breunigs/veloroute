@@ -19,11 +19,19 @@ defmodule Basemap.Nominatim do
   # modification time of the .osm.pbf it was created from.
   @pg_import_marker "#{@pg_home}/veloroute-imported-from"
 
+  # the image downloads the ~300MB importance dump itself, but into its own
+  # project dir. Bind mounting our cached copy onto that path makes its download
+  # end up in our cache, so later imports can reuse it.
+  @wikipedia_download_path "/nominatim/wikimedia-importance.csv.gz"
+  @wikipedia_max_age_days 180
+  @wikipedia_min_bytes 100 * 1024 * 1024
+
   def export(query, where \\ :cache) when query in @queries,
     do: path(where, "export_#{query}.json.gz")
 
   defp source(where), do: Basemap.OpenStreetMap.target_extract(where)
   defp debug_path(where), do: path(where, "ENABLE_DEBUG")
+  defp wikipedia_path(where), do: path(where, "wikimedia-importance.csv.gz")
   defp query_path(query, where) when query in @queries, do: path(where, "export_#{query}.sql")
   defp script_path(where), do: path(where, "export.bash")
 
@@ -185,24 +193,38 @@ defmodule Basemap.Nominatim do
 
   defp container_create_new() do
     mem_bytes = available_memory()
+    cached_wikipedia = wikipedia_dump_cached?()
+
+    if !cached_wikipedia do
+      Logger.info("Letting Nominatim download the Wikipedia importance dump into our cache")
+      File.write!(wikipedia_path(:cache), "")
+    end
 
     environment = %{
       "PBF_PATH" => source(:container),
       "FREEZE" => "true",
-      "IMPORT_WIKIPEDIA" => "true",
+      # a path makes the image use the cached dump, "true" makes it download
+      "IMPORT_WIKIPEDIA" => if(cached_wikipedia, do: wikipedia_path(:container), else: "true"),
       "IMPORT_STYLE" => "extratags",
       "POSTGRES_WORK_MEM" => "#{round_to_multiple_of_two(mem_bytes / 15)}B"
     }
+
+    mounts = %{
+      source(:cache) => source(:container),
+      target(:cache) => target(:container)
+    }
+
+    mounts =
+      if cached_wikipedia,
+        do: mounts,
+        else: Map.put(mounts, wikipedia_path(:cache), @wikipedia_download_path)
 
     [exe | args] = Util.low_priority_cmd_prefix()
 
     Util.Docker.run(
       @full_ref,
       %{
-        mounts: %{
-          source(:cache) => source(:container),
-          target(:cache) => target(:container)
-        },
+        mounts: mounts,
         environment: environment,
         docker_args: [
           "--shm-size",
@@ -222,6 +244,20 @@ defmodule Basemap.Nominatim do
       stdout: IO.stream(:stdio, :line),
       name: elem(@full_ref, 0)
     )
+  end
+
+  # The dump only changes every few months, so a cached copy is reused. A failed
+  # download leaves a truncated file behind, which the size check rejects.
+  defp wikipedia_dump_cached?() do
+    path = wikipedia_path(:cache)
+
+    case File.stat(path) do
+      {:ok, %{size: size}} when size >= @wikipedia_min_bytes ->
+        Util.IO.age_in_days(path) <= @wikipedia_max_age_days
+
+      _ ->
+        false
+    end
   end
 
   # PostgreSQL keeps its data in a version specific directory, so the volume is
