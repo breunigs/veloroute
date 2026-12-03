@@ -334,6 +334,10 @@ defmodule Article.Decorators do
   Returns related tracks to the current article. If the article has own tracks,
   these are returned. Otherwise it will find all overlapping static pages with
   matching tags and return their combined tracks.
+
+  The tracks are ordered by the article's tag order, i.e. tagging an article
+  with `["radroute-2", "FR6"]` prefers the videos of Radroute 2 over those of
+  Freizeitroute 6.
   """
   @spec related_tracks(Article.t()) :: [Video.Track.t()]
   defmemo related_tracks(art) when is_module(art) do
@@ -350,6 +354,7 @@ defmodule Article.Decorators do
             ]
           )
           |> Article.List.overlap(art)
+          |> Enum.sort_by(&tag_rank(&1, art.tags()))
           |> Enum.flat_map(& &1.tracks())
           |> Enum.uniq()
 
@@ -369,5 +374,14 @@ defmodule Article.Decorators do
       tracks ->
         tracks
     end
+  end
+
+  @spec tag_rank(Article.t(), [binary()]) :: non_neg_integer()
+  defp tag_rank(art, tags) do
+    unranked = length(tags)
+
+    art.tags()
+    |> Enum.map(fn tag -> Enum.find_index(tags, &(&1 == tag)) || unranked end)
+    |> Enum.min(fn -> unranked end)
   end
 end
