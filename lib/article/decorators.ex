@@ -218,7 +218,7 @@ defmodule Article.Decorators do
 
   @spec bbox_self(Article.t()) :: Geo.BoundingBox.t() | nil
   def bbox_self(art) when is_module(art) do
-    Cache.Map.way_bbox_by_name(art.name()) || Cache.Map.relation_bbox_by_name(art.name())
+    Cache.Map.relation_bbox_by_name(art.name()) || Cache.Map.way_bbox_by_name(art.name())
   end
 
   @spec bbox_from_tags(Article.t()) :: Geo.BoundingBox.t() | nil
