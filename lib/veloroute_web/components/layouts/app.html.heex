@@ -44,6 +44,7 @@
     data-initial-highlight={@video_route_id}
     data-max-bounds={Settings.r(:bounds) |> Enum.map(&to_string/1) |> Enum.join(",")}
     data-initial={VelorouteWeb.VariousHelpers.to_string_center_zoom(@map_bounds)}
+    data-initial-bounds={JSON.encode!(@map_bounds)}
   ></script>
   <script type="text/javascript" defer src={~p"/assets/liveview.js"} fetchpriority="low"></script>
   <script type="text/javascript" defer src={~p"/assets/app.js"} fetchpriority="low"></script>

@@ -90,7 +90,14 @@ function hidePreview(evt) {
   setTimeout(() => elem.remove(), 150);
 }
 
+// Fitting the bounds the page already renders picks a different zoom and reloads tiles.
+let unfittedInitialBounds = settings.initialBounds ? JSON.parse(settings.initialBounds) : null
+
 window.addEventListener(`phx:bounds:adjust`, (e) => {
+  const alreadyShown = unfittedInitialBounds?.every((coord, i) => coord === e.detail[i])
+  unfittedInitialBounds = null
+  if (alreadyShown) return
+
   console.debug("adjusting bounds to", e.detail)
   map.fitBounds(e.detail, fitBoundsOpt);
 })
