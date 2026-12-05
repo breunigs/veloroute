@@ -44,6 +44,9 @@ defmodule Basemap.Project do
           [
             "/usr/bin/tippecanoe",
             "--force",
+            # Merging on the whole property set keeps each title and name distinct.
+            "--reorder",
+            "--coalesce",
             "--coalesce-densest-as-needed",
             "--extend-zooms-if-still-dropping",
             "-d#{Basemap.OpenStreetMap.max_zoom()}",
