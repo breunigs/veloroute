@@ -67,11 +67,14 @@ defmodule VelorouteWeb.Live.Map do
 
   @spec render(%{:styles => any, optional(any) => any}) :: any()
   def render(assigns) do
-    assigns = assign_active_style_id(assigns)
+    assigns =
+      assigns
+      |> assign_active_style_id()
+      |> assign_initial_layers()
 
     ~H"""
     <div role="region" aria-label="Straßenkarte, die ausgewählte Radrouten anzeigt" id="mapOuter" phx-mounted={JS.ignore_attributes("class")}>
-      <div phx-update="ignore" phx-mounted={JS.ignore_attributes(["class"])} id={@id} data-style={@active_style_id} data-highlight={@highlight}>
+      <div phx-update="ignore" phx-mounted={JS.ignore_attributes(["class"])} id={@id} data-style={@active_style_id} data-highlight={@highlight} data-layers={@initial_layers}>
         <%= @preview_image %>
         <div id="indicator"></div>
       </div>
@@ -160,6 +163,12 @@ defmodule VelorouteWeb.Live.Map do
     if map_size(updates) > 0,
       do: Phoenix.LiveView.push_event(socket, :map, updates),
       else: socket
+  end
+
+  # Applying these after the first tiles rebuilds every affected bucket.
+  defp assign_initial_layers(assigns) do
+    layers = if default_layers?(assigns), do: nil, else: JSON.encode!(assigns.layers)
+    assign(assigns, :initial_layers, layers)
   end
 
   @default_visibility Settings.c(:map_layers)

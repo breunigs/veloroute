@@ -84,16 +84,24 @@ function updateMapPrimitive(map: MapboxMap, layerNames: string[], drawPrimitive:
   });
 }
 
+// Re-applying a config rebuilds every affected bucket; a style switch resets the layers.
+let appliedConfig: string | null = null
+
 function maybeToggleLayers(map: MapboxMap | null, mapDetail: mapEventDetail) {
   if (!map) return
   const highlight = mapDetail.highlight || document.getElementById('map')?.dataset.highlight || "no-route-set"
+
+  const config = JSON.stringify([map.style.stylesheet?.name, highlight, mapDetail.layers])
+  if (config === appliedConfig) return
+  appliedConfig = config
 
   map.setFilter('route-highlight', ['==', ['get', 'route_id'], highlight])
 
   if (!mapDetail.layers) return
 
   let alltagVisible = false
-  for (const layer of mapDetail.layers.reverse()) {
+  // copy: the caller keeps this array across calls
+  for (const layer of [...mapDetail.layers].reverse()) {
     const isAlltag = layer.route_group === "alltag"
     if (isAlltag) alltagVisible ||= layer.active
 

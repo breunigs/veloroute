@@ -20,7 +20,11 @@ const fitBoundsOpt = {
 };
 
 
-let mapConfig = { highlight: settings.initialHighlight }
+const initialLayers = document.getElementById('map')?.dataset.layers
+let mapConfig = {
+  highlight: settings.initialHighlight,
+  layers: initialLayers ? JSON.parse(initialLayers) : undefined
+}
 window.addEventListener("phx:map", e => {
   console.debug("updating map config", e.detail)
   Object.assign(mapConfig, e.detail)
