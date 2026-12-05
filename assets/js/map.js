@@ -28,8 +28,8 @@ let mapConfig = {
 window.addEventListener("phx:map", e => {
   console.debug("updating map config", e.detail)
   Object.assign(mapConfig, e.detail)
-  maybeSwitchStyle(map, mapConfig)
-  maybeToggleLayers(map, mapConfig)
+  // styleChangedHandler applies them once the new style has loaded.
+  if (!maybeSwitchStyle(map, mapConfig)) maybeToggleLayers(map, mapConfig)
 });
 
 // TODO: move to settings.ex
@@ -280,9 +280,9 @@ const sendBounds = () => {
 
 let highlightsAppliedToStyle = null
 function styleChangedHandler() {
-  // Applying the modifications on a partially loaded style might not work. We
-  // don't always get an event with the style fully loaded, so retry this way.
-  if (!map.isStyleLoaded()) setTimeout(styleChangedHandler, 50)
+  // Applying the modifications on a partially loaded style throws. We don't always
+  // get an event with the style fully loaded, so retry this way.
+  if (!map.isStyleLoaded()) return setTimeout(styleChangedHandler, 50)
 
   // avoid a needless clone
   // const currStyleName = map.getStyle().name

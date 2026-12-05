@@ -93,11 +93,13 @@ function maybeToggleLayers(map: MapboxMap | null, mapDetail: mapEventDetail) {
 
   const config = JSON.stringify([map.style.stylesheet?.name, highlight, mapDetail.layers])
   if (config === appliedConfig) return
-  appliedConfig = config
 
   map.setFilter('route-highlight', ['==', ['get', 'route_id'], highlight])
 
-  if (!mapDetail.layers) return
+  if (!mapDetail.layers) {
+    appliedConfig = config
+    return
+  }
 
   let alltagVisible = false
   // copy: the caller keeps this array across calls
@@ -115,6 +117,7 @@ function maybeToggleLayers(map: MapboxMap | null, mapDetail: mapEventDetail) {
   }
 
   toggleRouteCasingAlltag(map, alltagVisible)
+  appliedConfig = config
 }
 
 const hideAlltagFilter: ExpressionSpecification = ["!=", ["get", "type"], "alltag"]
@@ -175,9 +178,12 @@ function fadeIcons(highlight: string): highlighterFunction {
 }
 
 let currentStyleId = document.getElementById('map')?.dataset.style
+/** Whether a style switch started. The new style loads asynchronously. */
 function maybeSwitchStyle(map: MapboxMap | null, mapDetail: mapEventDetail) {
   if (!map) return false
   if (!mapDetail.styles) return false
+
+  let switching = false
 
   for (const style of mapDetail.styles) {
     if (!style.active) continue
@@ -186,9 +192,10 @@ function maybeSwitchStyle(map: MapboxMap | null, mapDetail: mapEventDetail) {
     currentStyleId = style.id
     map.setStyle(style.id, { validate: false, transformStyle: keepPMTiles, diff: false })
     window.plausible('switchStyle')
+    switching = true
   }
 
-  return true
+  return switching
 }
 
 function keepPMTiles(
