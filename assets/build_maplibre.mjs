@@ -38,12 +38,81 @@ const patch = (code, file) => {
   return code.replace(MLT_TILE, STUB);
 };
 
+// The sky shader stays: the renderer draws that pass even with no sky in the style.
+const UNUSED_SHADERS = [
+  'projectionGlobe',
+  'heatmap',
+  'heatmapTexture',
+  'colorRelief',
+  'fillExtrusion',
+  'fillExtrusionPattern',
+  'hillshadePrepare',
+  'hillshade',
+  'terrain',
+  'terrainDepth',
+  'terrainHeight',
+  'atmosphere',
+  'fog',
+];
+
+// matches: l9={prelude:u9(e9,t9),projectionMercator:u9(`...
+const SHADER_TABLE = /\w+=\{prelude:(\w+)\(/;
+
+// Skips template literals, so a backtick holding a paren cannot end the scan early.
+const callEnd = (code, open) => {
+  let depth = 0;
+  for (let i = open; i < code.length; i++) {
+    const char = code[i];
+    if (char === '`') {
+      i++;
+      while (code[i] !== '`' || code[i - 1] === '\\') i++;
+    } else if (char === '(') {
+      depth++;
+    } else if (char === ')' && --depth === 0) {
+      return i + 1;
+    }
+  }
+  throw new Error('unterminated shader call');
+};
+
+const emptyUnusedShaders = (code) => {
+  const table = code.match(SHADER_TABLE);
+
+  if (!table) {
+    throw new Error(
+      `Could not find the shader table in ${SRC}/maplibre-gl.mjs.\n` +
+        `maplibre-gl ${version} must have changed how it stores shader sources. Re-derive\n` +
+        'SHADER_TABLE in assets/build_maplibre.mjs against the new dist, or drop\n' +
+        'emptyUnusedShaders to ship every shader again.',
+    );
+  }
+
+  const prepare = table[1];
+
+  for (const name of UNUSED_SHADERS) {
+    const start = code.indexOf(`,${name}:${prepare}(`);
+
+    if (start === -1) {
+      throw new Error(
+        `maplibre-gl ${version} no longer has a "${name}" shader.\n` +
+          'Drop it from UNUSED_SHADERS in assets/build_maplibre.mjs.',
+      );
+    }
+
+    const open = start + `,${name}:${prepare}`.length;
+    code = code.slice(0, open) + '(``,``)' + code.slice(callEnd(code, open));
+  }
+
+  return code;
+};
+
 const files = FILES.map((file) => {
   const code = readFileSync(`${SRC}/${file}`, 'utf-8');
-  return [file, patch(code, file)];
+  const patched = patch(code, file);
+  return [file, file === 'maplibre-gl.mjs' ? emptyUnusedShaders(patched) : patched];
 });
 
 mkdirSync(DEST, { recursive: true });
 files.forEach(([file, code]) => writeFileSync(`${DEST}/${file}`, code));
 
-console.log(`maplibre-gl ${version} without MLT written to ${DEST}`);
+console.log(`maplibre-gl ${version} without MLT or unused shaders written to ${DEST}`);
