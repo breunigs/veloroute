@@ -8,7 +8,7 @@ defmodule Data.Article.Blog.BorgfelderStrasse do
       "Beidseitig asphaltierte Radwege mit meist 2,0m, ein Stück mit 1,60m. Straße behält ihren heutigen Charakter als Durchgangstrasse."
 
   def type(), do: :planned
-  def start(), do: ~d[2025Q3]
+  # def start(), do: ~d[2025Q3]
 
   def tags(), do: []
 

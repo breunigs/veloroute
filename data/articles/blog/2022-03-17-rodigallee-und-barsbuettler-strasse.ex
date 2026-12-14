@@ -56,8 +56,10 @@ defmodule Data.Article.Blog.RodigalleeUndBarsbuettlerStrasse do
 
   def links(_assigns) do
     [
-      {"Baustelleninfo", ~d[2026-05],
-       "https://lsbg.hamburg.de/resource/blob/1176322/b05f2de3688fb52c49bbd5bcff230ed6/rodigallee-2-ba-anliegerinformation-mai-2026-data.pdf"},
+      {"Baustelleninfo", ~d[2026-12],
+       "https://lsbg.hamburg.de/resource/blob/1176322/25c9512ed2e5987637228e1d86397df6/rodigallee-2-ba-baustelleninfo-dezember-2026-data.pdf"},
+      # {"Baustelleninfo", ~d[2026-05],
+      #  "https://lsbg.hamburg.de/resource/blob/1176322/b05f2de3688fb52c49bbd5bcff230ed6/rodigallee-2-ba-anliegerinformation-mai-2026-data.pdf"},
       {
         "fertiger Entwurf – Erläuterungsbericht",
         ~d[2024-12],
