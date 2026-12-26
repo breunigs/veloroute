@@ -11,7 +11,7 @@ defmodule Data.Article.Blog.GeorgWilhelmStrasse do
       "Meist Protected-Bike-Lane, die an Bushalten unterbrochen wird. Ein Teil bleibt Hochbordradweg. Alle 2,0m breit. Ausnahme: 1,5m breiter Radfahrstreifen an Kreuzung Mengestraße."
 
   def start(), do: ~d[2021-08-02]
-  def stop(), do: ~d[2029-03]
+  def stop(), do: ~d[2026-03-31]
   def construction_site_id_hh(), do: [13785, 292_964, 303_875, 477_228, 967_714, 3_564_895]
 
   def type(), do: :construction

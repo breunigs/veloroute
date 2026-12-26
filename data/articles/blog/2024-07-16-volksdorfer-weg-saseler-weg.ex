@@ -9,7 +9,7 @@ defmodule Data.Article.Blog.VolksdorferWegSaselerWeg do
     do:
       "Zahlreiche Fahrbahneinengungen auf eine Fahrspur sollen die Einhaltung des 30 km/h Tempolimits fördern."
 
-  def type(), do: :planned
+  def type(), do: :construction
   def start(), do: ~d[2026-09]
   def stop(), do: ~d[2027-01]
 
@@ -21,6 +21,8 @@ defmodule Data.Article.Blog.VolksdorferWegSaselerWeg do
 
   def links(_assigns) do
     [
+      {"Baustelleninfo", ~d[2026-11],
+       "https://www.hamburg.de/politik-und-verwaltung/bezirke/wandsbek/themen/verkehr/strassenbaustellen-im-bezirk-wandsbek/volksdorfer-weg-saseler-weg-1200618"},
       {"1. Entwurf", ~d[2024-07],
        "https://sitzungsdienst-wandsbek.hamburg.de/bi/vo020.asp?VOLFDNR=1021175"},
       {"Bauzeitraum", ~d[2026-08],

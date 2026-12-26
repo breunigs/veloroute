@@ -20,8 +20,10 @@ defmodule Data.Article.Blog.SaarlandstrasseNord do
 
   def links(_assigns) do
     [
-      {"Baustelleninfo", ~d[2025-06],
-       "https://lsbg.hamburg.de/resource/blob/1073500/7d31a8232ae9a0a00bcab2c3b1748572/saarlandstrasse-anliegerinformation-september-2026-data.pdf"},
+      {"Baustelleninfo", ~d[2026-11],
+       "https://lsbg.hamburg.de/resource/blob/1073500/3d1db5b525405151877977406ad47bab/saarlandstrasse-anliegerinformation-november-2026-data.pdf"},
+      # {"Baustelleninfo", ~d[2025-06],
+      #  "https://lsbg.hamburg.de/resource/blob/1073500/7d31a8232ae9a0a00bcab2c3b1748572/saarlandstrasse-anliegerinformation-september-2026-data.pdf"},
       # {"Baustelleninfo", ~d[2025-06],
       #  "https://lsbg.hamburg.de/resource/blob/1073500/c7762c84ab0918da0d283590a613ad04/saarlandstrasse-anliegerinformation-juni-2025-data.pdf"},
       {"fertiger Entwurf: Lageplan", "April 2024",

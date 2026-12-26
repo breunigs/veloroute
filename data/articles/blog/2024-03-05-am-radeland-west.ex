@@ -7,7 +7,7 @@ defmodule Data.Article.Blog.AmRadelandWest do
     do:
       "Die Straße wird saniert, bleibt aber beim aktuellen Ansatz. D.h. Mischverkehr und wechselseitige KFZ-Parkplätze. Bushalte werden barrierefrei."
 
-  def type(), do: :construction
+  def type(), do: :finished
   def start(), do: ~d[2024-06-17]
   def stop(), do: ~d[2025-10-31]
   def construction_site_id_hh(), do: [862_308]
@@ -16,6 +16,8 @@ defmodule Data.Article.Blog.AmRadelandWest do
 
   def links(_assigns) do
     [
+      {"Antrag zur Vorfahrt nach dem Umbau", ~d[2026-01],
+       "https://sitzungsdienst-harburg.hamburg.de/bi/vo020.asp?VOLFDNR=1013895"},
       {"Infoseite der Stadt zum Umbau",
        "https://web.archive.org/web/20250316035536/https://www.hamburg.de/politik-und-verwaltung/bezirke/harburg/themen/verkehr/ausbau-veloroute-10-bostelbek-872180"},
       {"Pressemitteilung zum Umbau",

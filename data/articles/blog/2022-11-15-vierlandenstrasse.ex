@@ -6,7 +6,7 @@ defmodule Data.Article.Blog.Vierlandenstrasse do
   def summary(),
     do: "Protected-Bike-Lane geplant, allerdings mit Lücken für Bushalt und Parkplätze."
 
-  def type(), do: :planned
+  def type(), do: :construction
   def tags(), do: ["br-bergedorf-a"]
 
   def start(), do: ~d[2026-05-04]

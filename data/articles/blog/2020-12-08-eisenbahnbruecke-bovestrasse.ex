@@ -17,6 +17,8 @@ defmodule Data.Article.Blog.EisenbahnbrueckeBovestrasse do
 
   def links(_assigns) do
     [
+      {"Baustelleninfo S4", ~d[2026-06],
+       "https://www.s-bahn-4.de/_Resources/Persistent/0/f/1/d/0f1df06314025cc9af1a1d306973fc17ead888ab/202606_S-Bahnlinie%20S4_Anwohnendeinformation.pdf"},
       {"alte Seite zum Planfeststellungsverfahren S-Bahn Linie 4, Abschnitt 1",
        "https://web.archive.org/web/20180416164831/http://www.hamburg.de/bwvi/np-aktuelle-planfeststellungsverfahren/9023850/s4/"},
       {"Erläuterungsbericht (ab Seite 47 bzw. 80)",

@@ -16,6 +16,8 @@ defmodule Data.Article.Blog.BernerHeerwegNeusurenlandBisBernerAllee do
 
   def links(_assigns) do
     [
+      {"Infoseite Bezirksamt: Bau frühestens 2028", ~d[2026-11],
+       "https://www.hamburg.de/politik-und-verwaltung/bezirke/wandsbek/themen/verkehr/bezirkliche-projekte-in-wandsbek/strassenumbauten/berner-heerweg-nord-438236"},
       {"Erläuterung und Pläne 1. Entwurf", "November 2023",
        "https://sitzungsdienst-wandsbek.hamburg.de/bi/vo020.asp?VOLFDNR=1019857"}
     ]

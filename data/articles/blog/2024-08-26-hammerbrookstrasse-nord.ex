@@ -26,6 +26,8 @@ defmodule Data.Article.Blog.HammerbrookstrasseNord do
 
   def links(_assigns) do
     [
+      {"Zeitungsartikel zur Verzögerung", ~d[2026-11],
+       "https://hammerbronx.de/verkehr/hammerbrookstrasse-sued-umbau/"},
       {"Infoseite der Stadt",
        "https://www.hamburg.de/politik-und-verwaltung/bezirke/mitte/themen/planen-bauen-wohnen/verkehr/neugestaltung-der-hammerbrookstrasse-nord-und-des-lindenplatzes-1003890"}
       # {"Ausschreibung Umbau", ~d[2024-08],

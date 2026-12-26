@@ -7,13 +7,15 @@ defmodule Data.Article.Blog.FahrradparkenKomponistenviertel do
     do:
       "Zahlreiche kleine Maßnahmen sollen Verkehrssicherheit und Fahrrad-Abstellmöglichkeiten verbessern"
 
-  def type(), do: :planned
+  def type(), do: :construction
   def tags(), do: []
 
   def start(), do: ~d[2025Q3]
 
   def links(_assigns) do
     [
+      {"Umsetzung begonnen", ~d[2026-12],
+       "https://sitzungsdienst-hamburg-nord.hamburg.de/bi/vo020.asp?VOLFDNR=1017472"},
       {"Erläuterungsbericht und Karten", ~d[2025-03],
        "https://sitzungsdienst-hamburg-nord.hamburg.de/bi/vo020.asp?VOLFDNR=1015020"}
     ]

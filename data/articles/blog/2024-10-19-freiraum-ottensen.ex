@@ -9,7 +9,8 @@ defmodule Data.Article.Blog.FreiraumOttensen do
 
   def type(), do: :construction
   def start(), do: ~d[2026-04-15]
-  def stop(), do: ~d[2027-12]
+  def stop(), do: ~d[2027-12-31]
+  def construction_site_id_hh(), do: [4_334_861]
 
   def tags(), do: []
 

@@ -69057,6 +69057,7 @@
     <nd ref='-143601205' />
     <nd ref='-143601206' />
     <nd ref='-143601187' />
+    <tag k='hide_from_map' v='yes' />
     <tag k='name' v='2024-03-08-hochbahnwanderweg-volksdorf-ohlstedt' />
     <tag k='type' v='article' />
   </way>
@@ -69071,6 +69072,7 @@
     <nd ref='-143601214' />
     <nd ref='-143601215' />
     <nd ref='-143601207' />
+    <tag k='hide_from_map' v='yes' />
     <tag k='name' v='2024-03-08-hochbahnwanderweg-volksdorf-ohlstedt' />
     <tag k='type' v='article' />
   </way>
@@ -69092,6 +69094,7 @@
     <nd ref='-143601234' />
     <nd ref='-143601235' />
     <nd ref='-143601237' />
+    <tag k='hide_from_map' v='yes' />
     <tag k='name' v='2024-03-08-hochbahnwanderweg-volksdorf-ohlstedt' />
     <tag k='type' v='article' />
   </way>
@@ -69105,6 +69108,7 @@
     <nd ref='-143601238' />
     <nd ref='-143601239' />
     <nd ref='-143601216' />
+    <tag k='hide_from_map' v='yes' />
     <tag k='name' v='2024-03-08-hochbahnwanderweg-volksdorf-ohlstedt' />
     <tag k='type' v='article' />
   </way>
@@ -69118,6 +69122,7 @@
     <nd ref='-143601244' />
     <nd ref='-143601245' />
     <nd ref='-143601240' />
+    <tag k='hide_from_map' v='yes' />
     <tag k='name' v='2024-03-08-hochbahnwanderweg-volksdorf-ohlstedt' />
     <tag k='type' v='article' />
   </way>
@@ -69134,6 +69139,7 @@
     <nd ref='-143601257' />
     <nd ref='-143601258' />
     <nd ref='-143601248' />
+    <tag k='hide_from_map' v='yes' />
     <tag k='name' v='2024-03-08-hochbahnwanderweg-volksdorf-ohlstedt' />
     <tag k='type' v='article' />
   </way>

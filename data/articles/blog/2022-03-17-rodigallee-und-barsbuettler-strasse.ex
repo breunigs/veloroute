@@ -9,11 +9,12 @@ defmodule Data.Article.Blog.RodigalleeUndBarsbuettlerStrasse do
     do:
       "Meist Protected-Bike-Lanes mit 2,0m Breite. Bus-Spur stadteinwärts. Führung an Bushaltestellen unterschiedlich und nicht immer ideal."
 
-  def type(), do: :planned
+  def type(), do: :construction
   def tags(), do: ["radroute-20", "14", "rodigallee", "br-wandsbek-w8"]
 
   def start(), do: ~d[2025-05]
   def stop(), do: ~d[2029-09]
+  def construction_site_id_hh(), do: [2_882_808]
 
   def tracks(),
     do: [

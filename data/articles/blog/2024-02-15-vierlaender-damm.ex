@@ -54,6 +54,10 @@ defmodule Data.Article.Blog.VierlaenderDamm do
 
   def links(_assigns) do
     [
+      {"Infoseite LSBG – Bauabschnitte 4 und 5", ~d[2026-12],
+       "https://lsbg.hamburg.de/baumassnahmen-und-planungen/billhorner-roehrendamm-ausschlaeger-allee"},
+      {"Abschluss von drei Bauabschnitten", ~d[2026-04],
+       "https://www.hamburg.de/politik-und-verwaltung/behoerden/bvm/aktuelles/pressemeldungen/infrastruktur-erneuerung-in-rothenburgsort--1170666"},
       {"Baustelleninfo – Kreuzung Vierländer Damm/Billhorner Deich", ~d[2025-06],
        "https://web.archive.org/web/20250718013741/https://lsbg.hamburg.de/resource/blob/1016102/6b04bd85f832850d47925b980933fd7e/billhorner-roehrendamm-hst-billhorner-deich-anliegerinformation-juni-2025-data.pdf"},
       {"Baustelleninfo – Billhorner Röhrendamm 115 bis St. Thomas Kirche", ~d[2025-06],

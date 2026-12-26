@@ -7,14 +7,17 @@ defmodule Data.Article.Blog.FarmsenerLandstrasse1 do
     do:
       "Zweirichtungsradweg soll das Gehwegradeln reduzieren. Die Überleitungen jeweils am Ende sind mangelhaft."
 
-  def type(), do: :construction
+  def type(), do: :finished
   def tags(), do: ["br-wandsbek-w6"]
 
   def start(), do: ~d[2026-04-27]
   def stop(), do: ~d[2026-06-20]
+  def construction_site_id_hh(), do: [2_964_900]
 
   def links(_assigns) do
     [
+      {"Fertigstellung", ~d[2026-07],
+       "https://www.spd-wandsbek.de/2026/mehr-verkehrssicherheit-in-volksdorf/"},
       {"Baustelleninfo", ~d[2026-04],
        "https://lsbg.hamburg.de/resource/blob/1168122/b1613c4a4f06ba5a0feaa9fa8108c57a/farmsener-landstrasse-anliegerinformation-april-2026-data.pdf"},
       {"Fertiger Entwurf – Erläuterungen", ~d[2025-02],

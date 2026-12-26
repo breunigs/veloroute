@@ -10,7 +10,7 @@ defmodule Data.Article.Blog.Sengelmannstrasse2 do
     do:
       "Hochbordradwege sollen rund 2,0m breit werden. In Richtung Flughafen bleibt unter der Brücke eine Engstelle mit 1,60m."
 
-  def type(), do: :construction
+  def type(), do: :finished
 
   def start(), do: ~d[2024-02-12]
   def stop(), do: ~d[2024-09-15]

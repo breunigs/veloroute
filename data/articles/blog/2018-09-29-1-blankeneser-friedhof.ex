@@ -30,6 +30,8 @@ defmodule Data.Article.Blog.BlankeneserFriedhof do
 
   def links(_assigns) do
     [
+      {"Pläne, Baubeginn", ~d[2026-09],
+       "https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1018484"},
       {"Planungsunterlagen", ~d[2026-07],
        "https://fragdenstaat.de/anfrage/radroute-1-a015-1-am-sorgfeld/#nachricht-1133247"},
       {"Präsentation u.a. auch zum Sorgfeld", ~d[2022-03],

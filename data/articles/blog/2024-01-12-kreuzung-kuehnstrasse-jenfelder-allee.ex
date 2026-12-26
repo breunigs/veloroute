@@ -12,7 +12,7 @@ defmodule Data.Article.Blog.KreuzungKuehnstrasseJenfelderAllee do
   def stop(), do: ~d[2027-03-31]
   def construction_site_id_hh(), do: [3_622_351]
 
-  def type(), do: :planned
+  def type(), do: :construction
   def tags(), do: ["radroute-7", "7", "br-wandsbek-w8"]
 
   def map_image do
@@ -26,6 +26,8 @@ defmodule Data.Article.Blog.KreuzungKuehnstrasseJenfelderAllee do
 
   def links(_assigns) do
     [
+      {"Baustelleninfo", ~d[2026-09],
+       "https://www.hamburg.de/politik-und-verwaltung/bezirke/wandsbek/themen/verkehr/strassenbaustellen-im-bezirk-wandsbek/kuehnstrasse-jenfelder-allee-1191984"},
       {"Vergabe Umbau", ~d[2026-04],
        "https://fbhh-evergabe.web.hamburg.de/evergabe.bieter/api/supplier/external/deeplink/subproject/6910ec95-443a-44f7-a73a-18ac2c8637c7"},
       {"Infoseite der Stadt",

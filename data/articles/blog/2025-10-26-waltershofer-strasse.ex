@@ -5,7 +5,7 @@ defmodule Data.Article.Blog.WaltershoferStrasse do
 
   def summary(), do: "Provisorische Abschnitte sollen Protected-Bike-Lanes erhalten."
 
-  def type(), do: :construction
+  def type(), do: :finished
   def start(), do: ~d[2026-07-06]
   def stop(), do: ~d[2026-08-16]
   def construction_site_id_hh(), do: [3_493_320]
@@ -14,6 +14,10 @@ defmodule Data.Article.Blog.WaltershoferStrasse do
 
   def links(_assigns) do
     [
+      {"Letzte Bauphase", ~d[2026-07],
+       "https://www.hamburg.de/politik-und-verwaltung/bezirke/harburg/aktuelles/pressemeldungen/fertigstellung-kreuzung-cuxhavener-strasse-waltershofer-strasse-1196692"},
+      {"Baustart", ~d[2026-06],
+       "https://www.hamburg.de/politik-und-verwaltung/bezirke/harburg/aktuelles/pressemeldungen/fertigstellung-kreuzung-cuxhavener-strasse-waltershofer-strasse-1192090"},
       {"Ausschreibung Umbau", ~d[2026-04],
        "https://fbhh-evergabe.web.hamburg.de/evergabe.bieter/eva/supplierportal/fhh/subproject/46ec20d8-ffbd-42a3-80c4-7cbcb15070f4/details"},
       {"Lagepläne Bezirksamt", ~d[2025-10],

@@ -10,12 +10,16 @@ defmodule Data.Article.Blog.NeueStrasse do
 
   def summary(), do: "Abschnitt soll abgeflachtes Pflaster bekommen."
 
-  def type(), do: :construction
+  def type(), do: :finished
 
   def tags(), do: ["radroute-10", "10", "FR6"]
 
   def links(_assigns) do
     [
+      {"Fertigstellung", ~d[2025-06],
+       "https://harburg-aktuell.de/news/verkehr/bauarbeiten-fertig-ab-heute-abend-wieder-freie-fahrt-in-der-neuen-stra%C3%9Fe.html"},
+      {"Letzter Bauabschnitt", ~d[2025-04],
+       "https://www.hamburg.de/politik-und-verwaltung/bezirke/harburg/aktuelles/pressemeldungen/vollsperrung-neue-strasse-1050624"},
       {"Baufortschritt", ~d[2024-12],
        "https://www.hamburg.de/politik-und-verwaltung/bezirke/harburg/aktuelles/pressemeldungen/strassenbauarbeiten-vollsperrung-neue-strasse-1004646"},
       {"Pressemitteilung zum Umbau", ~d[2024-10],

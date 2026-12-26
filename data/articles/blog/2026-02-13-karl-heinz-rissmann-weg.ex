@@ -7,7 +7,7 @@ defmodule Data.Article.Blog.KarlHeinzRissmannWeg do
     do:
       "Neuer eigenständiger Radweg trennt Rad- und Fußverkehr erstmals. 3m bis 4m breit, größtenteils asphaltiert, teilweise gepflastert."
 
-  def type(), do: :planned
+  def type(), do: :construction
   def tags(), do: ["radroute-2", "rsw-geesthacht"]
 
   def start(), do: ~d[2026Q2]
@@ -23,6 +23,10 @@ defmodule Data.Article.Blog.KarlHeinzRissmannWeg do
 
   def links(_assigns) do
     [
+      {"Baustart", ~d[2026-05],
+       "https://www.hamburg.de/politik-und-verwaltung/bezirke/bergedorf/aktuelles/pressemitteilungen/neugestaltung-der-gruenanlage-fockenweide-1175888"},
+      {"Tiefbauprogramm 2026", ~d[2026-03],
+       "https://sitzungsdienst-bergedorf.hamburg.de/bi/vo020.asp?VOLFDNR=1009328"},
       {"Pläne und Erläuterung", ~d[2026-02],
        "https://fragdenstaat.de/anfrage/radroute-plus-karl-heinz-rissmann-weg/#nachricht-1089519"}
     ]

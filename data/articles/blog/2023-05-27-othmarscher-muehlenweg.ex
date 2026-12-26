@@ -15,6 +15,8 @@ defmodule Data.Article.Blog.OthmarscherMuehlenweg do
 
   def links(_assigns) do
     [
+      {"Baustart Wohnquartier", ~d[2026-04],
+       "https://www.entwicklungsstadt.de/spatenstich-in-othmarschen-baustart-fuer-83-neue-wohnungen/"},
       {"fertiger Entwurf", ~d[2024-11],
        "https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1015850"},
       {"1. Entwurf", "Mai 2023",

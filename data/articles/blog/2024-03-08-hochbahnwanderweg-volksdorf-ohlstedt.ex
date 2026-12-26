@@ -8,12 +8,14 @@ defmodule Data.Article.Blog.HochbahnwanderwegVolksdorfOhlstedt do
   def start(), do: ~d[2024-07]
   def stop(), do: ~d[2024-08]
 
-  def type(), do: :planned
+  def type(), do: :outdated
 
   def tags(), do: ["br-wandsbek-w7"]
 
   def links(_assigns) do
     [
+      {"Ablehnung durch Bezirksversammlung", ~d[2024-04],
+       "https://sitzungsdienst-wandsbek.hamburg.de/bi/vo020.asp?VOLFDNR=1020610"},
       {"Planung", "März 2024",
        "https://sitzungsdienst-wandsbek.hamburg.de/bi/vo020.asp?VOLFDNR=1020494"}
     ]

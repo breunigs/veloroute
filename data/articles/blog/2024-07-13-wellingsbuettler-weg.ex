@@ -10,7 +10,7 @@ defmodule Data.Article.Blog.WellingsbuettlerWeg do
     do:
       "Verwirrende Radwegreste werden entfernt. Nach dem Umbau stehen zwei klare und durchgängige Varianten bereit: Gehweg im Schritttempo oder auf der Fahrbahn mit den KFZ."
 
-  def type(), do: :planned
+  def type(), do: :construction
 
   def tags(), do: ["br-wandsbek-w8"]
 

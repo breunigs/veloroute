@@ -29,6 +29,8 @@ defmodule Data.Article.Blog.BehelfsbrueckeNeueElbbruecken do
 
   def links(_assigns) do
     [
+      {"Pressemitteilung Senatsbeschluss", ~d[2026-09],
+       "https://www.hamburg.de/politik-und-verwaltung/behoerden/bvm/aktuelles/pressemeldungen/neue-temporaere-bruecke-entlastet-den-verkehr-ueber-die-norderelbe-ab-2028-1220760"},
       {"1. Entwurf: Lagepläne und Erläuterung", ~d[2026-07],
        "https://sitzungsdienst-hamburg-mitte.hamburg.de/bi/vo020.asp?VOLFDNR=1020392"}
     ]

@@ -10,7 +10,7 @@ defmodule Data.Article.Blog.KuehnstrasseAbJenfelderAllee do
     do:
       "1,75m breite Radfahrstreifen. Umbau nur möglich, wenn die Kreuzung mit der Jenfelder Allee ebenfalls mit angepasst wird."
 
-  def type(), do: :planned
+  def type(), do: :construction
   def start(), do: ~d[2026-11-16]
   def stop(), do: ~d[2027-11-30]
   def construction_site_id_hh(), do: [4_129_595]
@@ -27,6 +27,8 @@ defmodule Data.Article.Blog.KuehnstrasseAbJenfelderAllee do
 
   def links(_assigns) do
     [
+      {"Baustelleninfo", ~d[2026-11],
+       "https://www.hamburg.de/politik-und-verwaltung/bezirke/wandsbek/themen/verkehr/strassenbaustellen-im-bezirk-wandsbek/kuehnstrasse-1230974"},
       {"Bauvergabe", ~d[2026-08],
        "https://fbhh-evergabe.web.hamburg.de/evergabe.bieter/api/supplier/external/deeplink/subproject/23f67dc9-94ea-47ae-bd4b-99c0f06b52ac"},
       {"Infoseite der Stadt",
