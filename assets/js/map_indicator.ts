@@ -29,7 +29,7 @@ const createIndicator = (targetPos: IndicatorPos) => {
   prevIndicatorPos = targetPos
 }
 
-const zoomInOnce = () => {
+const zoomInOnce = (targetPos: IndicatorPos) => {
   if (zoomedInOnce) return false
   if (map.getZoom() > 13) return false
   if (map.isMoving()) return false
@@ -39,7 +39,7 @@ const zoomInOnce = () => {
   zoomedInOnce = true
 
   map.flyTo({
-    center: indicator.getLngLat(),
+    center: targetPos,
     zoom: Math.max(map.getZoom(), 14),
     speed: flyToSpeed,
   })
@@ -62,7 +62,7 @@ const renderIndicator = async (timeInMs: number) => {
   }
 
   // zoom in once, i.e. when user just clicks play when first visiting the site
-  if (zoomInOnce()) return
+  if (zoomInOnce(targetPos)) return
   // otherwise show the indicator at whatever zoom level
   ensureIndicatorInViewIdle ||= window.requestIdleCallback(() => {
     ensureIndicatorInView(timeInMs!)
