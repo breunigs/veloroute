@@ -1,12 +1,15 @@
 import type * as maplibregl from "maplibre-gl"
 
 type IndicatorPos = { lon: number; lat: number; bearing: number | null }
+type IndicatorPolyline = { coords: Float32Array; interval: number; eps: number }
 
 let map: maplibregl.Map
 let indicator: maplibregl.Marker | null = null
 let zoomedInOnce = false
 let flyToSpeed: number
 let prevIndicatorPos: IndicatorPos | null = null
+let polylineHash: string | null = null
+let lastTimeUpdate: { hash: string; timeInMs: number } | null = null
 
 const getVideo = () => document.getElementById('videoInner') as HTMLVideoElement | null
 
@@ -49,9 +52,9 @@ const zoomInOnce = (targetPos: IndicatorPos) => {
 
 let renderIndicatorAnimation: number | null = null
 const renderIndicator = async (timeInMs: number) => {
-  const maybePos = await getVideoPosition(timeInMs)
-  if (!maybePos) return
-  const targetPos = maybePos
+  const indicatorPolyline = await indicatorPolylinePromise
+  if (!indicatorPolyline) return
+  const targetPos = getVideoPosition(indicatorPolyline, timeInMs)
 
   if (!indicator) return createIndicator(targetPos)
 
@@ -65,7 +68,7 @@ const renderIndicator = async (timeInMs: number) => {
   if (zoomInOnce(targetPos)) return
   // otherwise show the indicator at whatever zoom level
   ensureIndicatorInViewIdle ||= window.requestIdleCallback(() => {
-    ensureIndicatorInView(timeInMs!)
+    ensureIndicatorInView(indicatorPolyline, timeInMs)
   }, { timeout: 333 })
 
   const lngLat = new window.mlgl.LngLat(targetPos.lon, targetPos.lat)
@@ -108,7 +111,7 @@ const closestEquivalentAngleDelta = (from: { bearing: number | null }, to: { bea
 }
 
 let ensureIndicatorInViewIdle: number | null = null
-const ensureIndicatorInView = async (timeInMs: number) => {
+const ensureIndicatorInView = (indicatorPolyline: IndicatorPolyline, timeInMs: number) => {
   ensureIndicatorInViewIdle = null
   if (map.isMoving() || !indicator) {
     return
@@ -131,9 +134,8 @@ const ensureIndicatorInView = async (timeInMs: number) => {
   const distDiag = center.distanceTo(map.getBounds().getNorthEast())
   const distIndi = center.distanceTo(lngLat)
   const isClose = distIndi <= 1.5 * distDiag
-  const indicatorPolyline = await indicatorPolylinePromise
 
-  if (!isVideoPlaying() || !indicatorPolyline) {
+  if (!isVideoPlaying()) {
     isClose
       ? map.panTo(lngLat)
       : map.flyTo({
@@ -170,7 +172,7 @@ const isVideoPlaying = () => {
   return !!video && !video.paused && !video.ended
 }
 
-let indicatorPolylinePromise: Promise<{ coords: Float32Array; interval: number; eps: number } | null> = Promise.resolve(null)
+let indicatorPolylinePromise: Promise<IndicatorPolyline | null> = Promise.resolve(null)
 
 const updateIndicatorPolyline = (data: { polyline: string; precision: number; interval: number } | null) => {
   if (!data) return
@@ -205,10 +207,7 @@ const calcBearing = (fromLon: number, fromLat: number, toLon: number, toLat: num
   return toDeg(bearing)
 }
 
-const getVideoPosition = async (timeInMs: number) => {
-  const indicatorPolyline = await indicatorPolylinePromise
-  if (!indicatorPolyline) return
-
+const getVideoPosition = (indicatorPolyline: IndicatorPolyline, timeInMs: number) => {
   const index = indicatorIndexBounds(
     indicatorPolyline,
     Math.floor(timeInMs / indicatorPolyline.interval) * 2
@@ -306,11 +305,14 @@ export const setupIndicator = (mapInstance: maplibregl.Map, flyToSpeedInput: num
   flyToSpeed = flyToSpeedInput
 
   window.addEventListener("phx:video_meta", (e: any) => {
+    if (e.detail.hash) polylineHash = e.detail.hash
     updateIndicatorPolyline(e.detail.polyline)
+    if (lastTimeUpdate?.hash === polylineHash) renderIndicator(lastTimeUpdate.timeInMs)
   })
 
   window.addEventListener("video:timeupdate", (e: any) => {
     if (typeof e.detail.timeInMs !== "number") return
-    renderIndicator(e.detail.timeInMs)
+    lastTimeUpdate = e.detail
+    if (e.detail.hash === polylineHash) renderIndicator(e.detail.timeInMs)
   })
 }

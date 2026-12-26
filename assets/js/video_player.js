@@ -8,6 +8,7 @@ import { initFullscreen } from "./video_fullscreen"
 const once = { once: true }
 
 let prevVideo = null;
+let loadedVideo = null;
 let autoplay = false;
 
 let wasSocketDisconnected = false
@@ -87,7 +88,7 @@ let iosHlsStallRecoveryDone = false
 let videoTimeInMs = 0;
 let rvfc = null
 
-function timeUpdate(now, metadata) {
+function timeUpdate(now, metadata, hash = loadedVideo) {
   if (rvfc) video.cancelVideoFrameCallback(rvfc)
   rvfc = video.requestVideoFrameCallback(timeUpdate)
 
@@ -101,7 +102,8 @@ function timeUpdate(now, metadata) {
   videoTimeInMs = Math.round(metadata.mediaTime * 1000)
   window.dispatchEvent(new CustomEvent("video:timeupdate", {
     detail: {
-      timeInMs: videoTimeInMs
+      timeInMs: videoTimeInMs,
+      hash: hash
     }
   }));
 }
@@ -110,7 +112,7 @@ function maybeTimeUpdate(changedMeta) {
   if (typeof changedMeta.start === "undefined") return
   timeUpdate(null, {
     mediaTime: changedMeta.start / 1000
-  })
+  }, videoMeta.hash)
   progressBar?.update()
 }
 
@@ -268,6 +270,7 @@ let preloadedHlsJsPath = null
 function updateVideoElement(preloadOnly) {
   if (!videoMeta.hash) return;
   console.debug('trying to play video for: ', videoMeta.hash)
+  if (!preloadOnly) loadedVideo = videoMeta.hash
   if (canPlayHLS) {
     if (preloadOnly) return
     if (videoMeta.start > 0) preventHLSFirstFrameFlash()
