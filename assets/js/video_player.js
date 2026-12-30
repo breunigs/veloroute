@@ -189,6 +189,8 @@ function sendCurrentVideoTime(eventName, from) {
 let hlsJsTriedMediaRecovery
 function attachHlsErrorHandler(hls) {
   hlsJsTriedMediaRecovery = false
+  const reportedDetails = new Set()
+  let lastTimeSentAt = -Infinity
 
   hls.on(Hls.Events.ERROR, function (event, data) {
     let props = {
@@ -228,10 +230,16 @@ function attachHlsErrorHandler(hls) {
       updateVideoElement()
     } else {
       console.log('Hls encountered an error', data);
-      sendCurrentVideoTime(eventName, `${data.type} ${data.details}`);
+      if (performance.now() - lastTimeSentAt > 10000) {
+        lastTimeSentAt = performance.now()
+        sendCurrentVideoTime(eventName, `${data.type} ${data.details}`);
+      }
     }
 
-    window.plausible(eventName, { props: props });
+    if (data.fatal || !reportedDetails.has(data.details)) {
+      reportedDetails.add(data.details)
+      window.plausible(eventName, { props: props });
+    }
   });
 }
 
