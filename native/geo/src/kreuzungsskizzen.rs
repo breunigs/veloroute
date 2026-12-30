@@ -25,8 +25,10 @@ const CELL_Y: f64 = 5.0 / KY;
 const MATCH_DIST_M: f64 = 3.0;
 const ANGLE_THRESH_RAD: f64 = 15.0 * std::f64::consts::PI / 180.0;
 
+// Within one knoten: a line is a duplicate if DUP_COVER of it lies within DUP_TOL_M of a longer line.
 const DUP_TOL_M: f64 = 0.03;
 const DUP_COVER: f64 = 0.95;
+const DUP_CELL_M: f64 = 2.0;
 const UNTRACE_MAX_GAP_M: f64 = 0.5;
 
 // DEBUG: only process these knotennummern (empty = process all)
@@ -274,7 +276,7 @@ fn find_duplicate_lines(
         .collect()
 }
 
-// ── Self overlap within a knoten ───────────────────────────────────
+// ── Self overlap and duplicates within a knoten ──────────────────────
 
 fn to_m(p: &[f64]) -> Pt {
     [p[0] * KX, p[1] * KY]
@@ -407,11 +409,58 @@ fn untrace(c: &[Pt]) -> (usize, usize) {
     }
 }
 
-/// Untraces every line of a knoten; returns the number of untraced lines.
-fn clean_knoten(features: &mut [Feature], feature_indices: &[usize]) -> usize {
+/// Per line: whether DUP_COVER of it lies within DUP_TOL_M of one longer line (ties: the earlier line wins).
+fn duplicates(lines: &[Vec<Pt>]) -> Vec<bool> {
+    let cell = |x: f64| (x / DUP_CELL_M).floor() as i32;
+    let lens: Vec<f64> = lines.iter().map(|c| line_len(c)).collect();
+    let mut grid: HashMap<(i32, i32), Vec<(usize, usize)>> = HashMap::new();
+    for (li, c) in lines.iter().enumerate() {
+        for (si, w) in c.windows(2).enumerate() {
+            let (x0, x1) = (w[0][0].min(w[1][0]) - DUP_TOL_M, w[0][0].max(w[1][0]) + DUP_TOL_M);
+            let (y0, y1) = (w[0][1].min(w[1][1]) - DUP_TOL_M, w[0][1].max(w[1][1]) + DUP_TOL_M);
+            for cx in cell(x0)..=cell(x1) {
+                for cy in cell(y0)..=cell(y1) {
+                    grid.entry((cx, cy)).or_default().push((li, si));
+                }
+            }
+        }
+    }
+    (0..lines.len())
+        .into_par_iter()
+        .map(|a| {
+            if lens[a] <= 0.0 {
+                return false;
+            }
+            let mut cand: HashMap<usize, Vec<usize>> = HashMap::new();
+            for w in lines[a].windows(2) {
+                let (x0, x1) = (w[0][0].min(w[1][0]), w[0][0].max(w[1][0]));
+                let (y0, y1) = (w[0][1].min(w[1][1]), w[0][1].max(w[1][1]));
+                for cx in cell(x0)..=cell(x1) {
+                    for cy in cell(y0)..=cell(y1) {
+                        for &(b, si) in grid.get(&(cx, cy)).map(|v| v.as_slice()).unwrap_or(&[]) {
+                            if b != a && (lens[b] > lens[a] || (lens[b] == lens[a] && b < a)) {
+                                cand.entry(b).or_default().push(si);
+                            }
+                        }
+                    }
+                }
+            }
+            cand.into_iter().any(|(b, mut segs)| {
+                segs.sort_unstable();
+                segs.dedup();
+                covered_len(&lines[a], &lines[b], &segs) >= DUP_COVER * lens[a]
+            })
+        })
+        .collect()
+}
+
+/// Untraces every line of a knoten and empties the duplicates; returns (untraced, emptied).
+fn clean_knoten(features: &mut [Feature], feature_indices: &[usize]) -> (usize, usize) {
+    let mut keys = Vec::new();
+    let mut lines = Vec::new();
     let mut untraced = 0;
     for &fi in feature_indices {
-        for line in features[fi].geometry.coordinates.iter_mut() {
+        for (li, line) in features[fi].geometry.coordinates.iter_mut().enumerate() {
             line.retain(|p| p.len() >= 2);
             line.dedup();
             let m: Vec<Pt> = line.iter().map(|p| to_m(p)).collect();
@@ -421,9 +470,17 @@ fn clean_knoten(features: &mut [Feature], feature_indices: &[usize]) -> usize {
                 line.truncate(b);
                 line.drain(..a);
             }
+            keys.push((fi, li));
+            lines.push(m[a..b].to_vec());
         }
     }
-    untraced
+    let dup = duplicates(&lines);
+    for (&(fi, li), &d) in keys.iter().zip(&dup) {
+        if d {
+            features[fi].geometry.coordinates[li].clear();
+        }
+    }
+    (untraced, dup.iter().filter(|&&d| d).count())
 }
 
 // ── Date parsing ───────────────────────────────────────────────────────
@@ -531,12 +588,14 @@ fn cleanup(input_path: &str, output_path: &str) -> Result<String, Box<dyn std::e
 
     let num_groups = groups.len();
 
-    // 2b. Remove self overlaps within each knoten
-    let mut untraced = 0;
+    // 2b. Remove self overlaps and duplicates within each knoten
+    let (mut untraced, mut emptied) = (0, 0);
     for group in groups.values() {
-        untraced += clean_knoten(&mut geojson.features, &group.feature_indices);
+        let (u, e) = clean_knoten(&mut geojson.features, &group.feature_indices);
+        untraced += u;
+        emptied += e;
     }
-    eprintln!("{} lines untraced", untraced);
+    eprintln!("{} lines untraced, {} duplicate lines within knoten removed", untraced, emptied);
 
     // 3. Find AABB-overlapping pairs
     let keys: Vec<String> = groups.keys().cloned().collect();
@@ -671,8 +730,8 @@ fn cleanup(input_path: &str, output_path: &str) -> Result<String, Box<dyn std::e
     encoder.finish()?;
 
     Ok(format!(
-        "{} features in {} groups, {} lines untraced, {} AABB overlaps, {} pairs with duplicates, {} lines removed, {} empty features removed",
-        num_features, num_groups, untraced, aabb_pairs.len(), overlap_count, total_removed_lines, removed_features
+        "{} features in {} groups, {} lines untraced, {} duplicates within knoten, {} AABB overlaps, {} pairs with duplicates, {} lines removed, {} empty features removed",
+        num_features, num_groups, untraced, emptied, aabb_pairs.len(), overlap_count, total_removed_lines, removed_features
     ))
 }
 
@@ -701,4 +760,14 @@ mod tests {
         assert_eq!(untrace(&c), (0, 4));
     }
 
+    #[test]
+    fn duplicates_drop_shorter_covered_line() {
+        let lines = vec![
+            vec![[0.0, 0.0], [10.0, 0.0]],
+            vec![[1.0, 0.01], [9.0, 0.01]],
+            vec![[1.0, 0.5], [9.0, 0.5]],
+            vec![[0.0, 0.0], [10.0, 0.0]],
+        ];
+        assert_eq!(duplicates(&lines), vec![false, true, false, true]);
+    }
 }
