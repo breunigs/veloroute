@@ -25,6 +25,10 @@ const CELL_Y: f64 = 5.0 / KY;
 const MATCH_DIST_M: f64 = 3.0;
 const ANGLE_THRESH_RAD: f64 = 15.0 * std::f64::consts::PI / 180.0;
 
+const DUP_TOL_M: f64 = 0.03;
+const DUP_COVER: f64 = 0.95;
+const UNTRACE_MAX_GAP_M: f64 = 0.5;
+
 // DEBUG: only process these knotennummern (empty = process all)
 const DEBUG_ONLY: &[&str] = &["0716", "1060", "0036"];
 
@@ -270,6 +274,158 @@ fn find_duplicate_lines(
         .collect()
 }
 
+// ── Self overlap within a knoten ───────────────────────────────────
+
+fn to_m(p: &[f64]) -> Pt {
+    [p[0] * KX, p[1] * KY]
+}
+
+fn seg_len(a: Pt, b: Pt) -> f64 {
+    ((b[0] - a[0]).powi(2) + (b[1] - a[1]).powi(2)).sqrt()
+}
+
+fn line_len(c: &[Pt]) -> f64 {
+    c.windows(2).map(|w| seg_len(w[0], w[1])).sum()
+}
+
+/// Parameter interval of p→q within DUP_TOL_M of segment a→b; round ends only where `round_a`/`round_b`.
+fn capsule_interval(p: Pt, q: Pt, a: Pt, b: Pt, round_a: bool, round_b: bool) -> Option<(f64, f64)> {
+    let tol = DUP_TOL_M;
+    let d = [q[0] - p[0], q[1] - p[1]];
+    let mut lo = f64::INFINITY;
+    let mut hi = f64::NEG_INFINITY;
+    let sl = seg_len(a, b);
+    if sl > 1e-12 {
+        let e = [(b[0] - a[0]) / sl, (b[1] - a[1]) / sl];
+        let u0 = (p[0] - a[0]) * e[0] + (p[1] - a[1]) * e[1];
+        let v0 = -(p[0] - a[0]) * e[1] + (p[1] - a[1]) * e[0];
+        let du = d[0] * e[0] + d[1] * e[1];
+        let dv = -d[0] * e[1] + d[1] * e[0];
+        let (mut t0, mut t1) = (0.0f64, 1.0f64);
+        for (x0, dx, min, max) in [(u0, du, 0.0, sl), (v0, dv, -tol, tol)] {
+            if dx.abs() < 1e-15 {
+                if x0 < min || x0 > max {
+                    t0 = 1.0;
+                    t1 = 0.0;
+                }
+            } else {
+                let (ta, tb) = ((min - x0) / dx, (max - x0) / dx);
+                t0 = t0.max(ta.min(tb));
+                t1 = t1.min(ta.max(tb));
+            }
+        }
+        if t0 <= t1 {
+            lo = lo.min(t0);
+            hi = hi.max(t1);
+        }
+    }
+    for (c, round) in [(a, round_a), (b, round_b)] {
+        if !round {
+            continue;
+        }
+        let f = [p[0] - c[0], p[1] - c[1]];
+        let qa = d[0] * d[0] + d[1] * d[1];
+        let qb = 2.0 * (f[0] * d[0] + f[1] * d[1]);
+        let qc = f[0] * f[0] + f[1] * f[1] - tol * tol;
+        if qa < 1e-15 {
+            if qc <= 0.0 {
+                lo = lo.min(0.0);
+                hi = hi.max(1.0);
+            }
+            continue;
+        }
+        let disc = qb * qb - 4.0 * qa * qc;
+        if disc < 0.0 {
+            continue;
+        }
+        let r = disc.sqrt();
+        let (t0, t1) = (((-qb - r) / (2.0 * qa)).max(0.0), ((-qb + r) / (2.0 * qa)).min(1.0));
+        if t0 <= t1 {
+            lo = lo.min(t0);
+            hi = hi.max(t1);
+        }
+    }
+    (lo <= hi).then_some((lo, hi))
+}
+
+/// Length of `line` within DUP_TOL_M of the segments `segs` of `other` (flat ends at the ends of `other`).
+fn covered_len(line: &[Pt], other: &[Pt], segs: &[usize]) -> f64 {
+    let last = other.len() - 2;
+    let mut total = 0.0;
+    let mut iv: Vec<(f64, f64)> = Vec::new();
+    for w in line.windows(2) {
+        iv.clear();
+        for &si in segs {
+            if let Some(x) = capsule_interval(w[0], w[1], other[si], other[si + 1], si > 0, si < last) {
+                iv.push(x);
+            }
+        }
+        iv.sort_by(|x, y| x.0.total_cmp(&y.0));
+        let (mut cov, mut end) = (0.0, f64::NEG_INFINITY);
+        for &(lo, hi) in &iv {
+            if hi > end {
+                cov += hi - lo.max(end);
+                end = hi;
+            }
+        }
+        total += cov * seg_len(w[0], w[1]);
+    }
+    total
+}
+
+fn uncovered(short: &[Pt], long: &[Pt]) -> f64 {
+    let segs: Vec<usize> = (0..long.len() - 1).collect();
+    line_len(short) - covered_len(short, long, &segs)
+}
+
+/// Range of points to keep after dropping the part before or after a turnaround that runs back over the rest.
+fn untrace(c: &[Pt]) -> (usize, usize) {
+    let (mut a, mut b) = (0, c.len());
+    'outer: loop {
+        let v = &c[a..b];
+        for t in 1..v.len().saturating_sub(1) {
+            let (ux, uy) = (v[t][0] - v[t - 1][0], v[t][1] - v[t - 1][1]);
+            let (wx, wy) = (v[t + 1][0] - v[t][0], v[t + 1][1] - v[t][1]);
+            let (lu, lw) = (ux.hypot(uy), wx.hypot(wy));
+            if lu < 1e-6 || lw < 1e-6 || (ux * wx + uy * wy) / (lu * lw) > -0.985 {
+                continue;
+            }
+            let (head, tail) = (&v[..=t], &v[t..]);
+            let head_short = line_len(head) <= line_len(tail);
+            let (short, long) = if head_short { (head, tail) } else { (tail, head) };
+            let max_gap = ((1.0 - DUP_COVER) * line_len(short)).min(UNTRACE_MAX_GAP_M);
+            if uncovered(short, long) <= max_gap {
+                if head_short {
+                    a += t;
+                } else {
+                    b = a + t + 1;
+                }
+                continue 'outer;
+            }
+        }
+        return (a, b);
+    }
+}
+
+/// Untraces every line of a knoten; returns the number of untraced lines.
+fn clean_knoten(features: &mut [Feature], feature_indices: &[usize]) -> usize {
+    let mut untraced = 0;
+    for &fi in feature_indices {
+        for line in features[fi].geometry.coordinates.iter_mut() {
+            line.retain(|p| p.len() >= 2);
+            line.dedup();
+            let m: Vec<Pt> = line.iter().map(|p| to_m(p)).collect();
+            let (a, b) = untrace(&m);
+            if (a, b) != (0, m.len()) {
+                untraced += 1;
+                line.truncate(b);
+                line.drain(..a);
+            }
+        }
+    }
+    untraced
+}
+
 // ── Date parsing ───────────────────────────────────────────────────────
 
 fn parse_date(s: &str) -> Option<i64> {
@@ -375,6 +531,13 @@ fn cleanup(input_path: &str, output_path: &str) -> Result<String, Box<dyn std::e
 
     let num_groups = groups.len();
 
+    // 2b. Remove self overlaps within each knoten
+    let mut untraced = 0;
+    for group in groups.values() {
+        untraced += clean_knoten(&mut geojson.features, &group.feature_indices);
+    }
+    eprintln!("{} lines untraced", untraced);
+
     // 3. Find AABB-overlapping pairs
     let keys: Vec<String> = groups.keys().cloned().collect();
     let mut aabb_pairs: Vec<(String, String)> = Vec::new();
@@ -478,6 +641,9 @@ fn cleanup(input_path: &str, output_path: &str) -> Result<String, Box<dyn std::e
             }
         }
     });
+    geojson.features.par_iter_mut().for_each(|f| {
+        f.geometry.coordinates.retain(|line| line.len() >= 2);
+    });
     geojson
         .features
         .retain(|f| !f.geometry.coordinates.is_empty());
@@ -505,8 +671,8 @@ fn cleanup(input_path: &str, output_path: &str) -> Result<String, Box<dyn std::e
     encoder.finish()?;
 
     Ok(format!(
-        "{} features in {} groups, {} AABB overlaps, {} pairs with duplicates, {} lines removed, {} empty features removed",
-        num_features, num_groups, aabb_pairs.len(), overlap_count, total_removed_lines, removed_features
+        "{} features in {} groups, {} lines untraced, {} AABB overlaps, {} pairs with duplicates, {} lines removed, {} empty features removed",
+        num_features, num_groups, untraced, aabb_pairs.len(), overlap_count, total_removed_lines, removed_features
     ))
 }
 
@@ -517,4 +683,22 @@ pub fn nif_cleanup_kreuzungsskizzen(
 ) -> NifResult<String> {
     cleanup(&input_path, &output_path)
         .map_err(|e| rustler::Error::RaiseTerm(Box::new(e.to_string())))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn untrace_drops_retraced_head() {
+        let c = [[28.457, -99.123], [26.153, -98.626], [25.053, -98.999], [26.153, -98.626], [28.63, -99.16]];
+        assert_eq!(untrace(&c), (2, 5));
+    }
+
+    #[test]
+    fn untrace_keeps_zigzag() {
+        let c = [[0.0, 0.0], [5.0, 0.0], [0.0, 1.0], [5.0, 2.0]];
+        assert_eq!(untrace(&c), (0, 4));
+    }
+
 }
