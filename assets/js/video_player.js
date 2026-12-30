@@ -197,6 +197,15 @@ function attachHlsErrorHandler(hls) {
       type: data.type,
       details: data.details,
       triedRecovery: hlsJsTriedMediaRecovery,
+      av1PowerEfficient: av1PowerEfficient,
+      bandwidthMbit: Math.round(hls.bandwidthEstimate / 1e6),
+    }
+
+    if (typeof data.buffer === "number") props.bufferSec = data.buffer.toFixed(1)
+
+    const quality = video.getVideoPlaybackQuality?.()
+    if (quality?.totalVideoFrames > 0) {
+      props.droppedFramesPct = Math.round(quality.droppedVideoFrames / quality.totalVideoFrames * 100)
     }
 
     if (hls.url) props.video = window.hls.url.split("/").slice(-2)[0]
