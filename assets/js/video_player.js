@@ -42,6 +42,8 @@ function initVideoElement() {
   video.addEventListener('pause', maybeShowLoadingIndicator);
   video.addEventListener('ratechange', rateChange);
 
+  video.addEventListener('waiting', reportNativeStall);
+
   if (canPlayHLS) {
     video.addEventListener('stalled', () => {
       // readyState < 2 means no frame data loaded yet — this is a cold-cache initial stall,
@@ -250,6 +252,33 @@ function attachHlsErrorHandler(hls) {
       window.plausible(eventName, { props: props });
     }
   });
+}
+
+let nativeStallReportedFor = null
+function reportNativeStall() {
+  if (!canPlayHLS || video.paused || video.seeking || video.readyState < 2) return
+  if (nativeStallReportedFor === loadedVideo) return
+  nativeStallReportedFor = loadedVideo
+
+  let bufferSec = 0
+  for (let i = 0; i < video.buffered.length; i++) {
+    if (video.buffered.start(i) <= video.currentTime && video.currentTime <= video.buffered.end(i)) {
+      bufferSec = video.buffered.end(i) - video.currentTime
+    }
+  }
+
+  const props = {
+    video: loadedVideo,
+    dimension: `${video.videoWidth}x${video.videoHeight}`,
+    bufferSec: bufferSec.toFixed(1),
+  }
+
+  const quality = video.getVideoPlaybackQuality?.()
+  if (quality?.totalVideoFrames > 0) {
+    props.droppedFramesPct = Math.round(quality.droppedVideoFrames / quality.totalVideoFrames * 100)
+  }
+
+  window.plausible('video-native-stall', { props: props })
 }
 
 let cacheVideoPosterTimeout = null
