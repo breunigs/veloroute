@@ -85,6 +85,18 @@ const canPlayHLS = probablySafari && video.canPlayType('application/vnd.apple.mp
 // to restart the native HLS player. Only attempt once per video hash.
 let iosHlsStallRecoveryDone = false
 
+let av1PowerEfficient = true
+if (matchMedia("(hover: none) and (pointer: coarse)").matches) navigator.mediaCapabilities?.decodingInfo({
+  type: "media-source",
+  video: {
+    contentType: 'video/mp4; codecs="av01.0.05M.08"',
+    width: 1280,
+    height: 720,
+    bitrate: 4500000,
+    framerate: 30,
+  },
+}).then(r => { av1PowerEfficient = r.powerEfficient }).catch(() => { })
+
 let videoTimeInMs = 0;
 let rvfc = null
 
@@ -302,6 +314,8 @@ function updateVideoElement(preloadOnly) {
       capLevelOnFPSDrop: true,
       startFragPrefetch: true,
     };
+
+    if (!av1PowerEfficient) options.videoPreference = { videoCodec: "avc1" }
 
     if (window.hls && window.hls.currentLevel) {
       const bwEstimate = window.hls.bandwidthEstimate;
