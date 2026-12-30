@@ -40,7 +40,7 @@ defmodule Veloroute.MixProject do
       setup: [
         "deps.get",
         "deps.compile",
-        "sass.install",
+        "sass.install --if-missing",
         "cmd --cd assets npm ci --progress=false --no-audit --loglevel=error",
         "cmd --cd assets npm run build:hls",
         "cmd --cd assets npm run build:maplibre"
