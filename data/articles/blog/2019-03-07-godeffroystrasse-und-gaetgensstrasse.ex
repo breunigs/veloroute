@@ -9,7 +9,8 @@ defmodule Data.Article.Blog.GodeffroystrasseUndGaetgensstrasse do
       "Die Straßen werden fahrradfreundlicher und die Elbchaussee durch die Temporeduktion einfacher zu queren."
 
   def type(), do: :planned
-  def start(), do: ~d[2027Q3]
+  def start(), do: ~d[2027-07]
+  def stop(), do: ~d[2028-05]
 
   def tags(), do: ["radroute-1", "1", "A22", "A022.3", "A22.3"]
 
@@ -24,6 +25,8 @@ defmodule Data.Article.Blog.GodeffroystrasseUndGaetgensstrasse do
 
   def links(_assigns) do
     [
+      {"Bauzeitraum", ~d[2026-12],
+       "https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1019100"},
       {"3. Entwurf, Karten und Erläuterungen", ~d[2026-05],
        "https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1018244"},
       {"Bauzeiträume", "Oktober 2023",

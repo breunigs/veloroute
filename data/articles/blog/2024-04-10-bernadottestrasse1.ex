@@ -10,7 +10,7 @@ defmodule Data.Article.Blog.Bernadottestrasse1 do
 
   def type(), do: :planned
   def start(), do: ~d[2028-03]
-  def stop(), do: ~d[2028-12-31]
+  def stop(), do: ~d[2029-03]
 
   def tags(), do: []
 
@@ -59,8 +59,10 @@ defmodule Data.Article.Blog.Bernadottestrasse1 do
 
   def links(_assigns) do
     [
-      {"Bauzeitraum", ~d[2026-09],
-       "https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1018539"},
+      {"Bauzeitraum", ~d[2026-12],
+       "https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1019100"},
+      # {"Bauzeitraum", ~d[2026-09],
+      #  "https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1018539"},
       {"Erläuterungen und Lageplan, fertiger Entwurf", "April 2024",
        "https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1015149"}
     ]

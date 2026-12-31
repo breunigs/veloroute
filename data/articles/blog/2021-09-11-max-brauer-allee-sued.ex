@@ -9,8 +9,8 @@ defmodule Data.Article.Blog.MaxBrauerAlleeSued do
     do:
       "Bisherige Planung wegen des Schellfischtunnels gestoppt. LSBG arbeitet an einer Zwischenlösung, die sich ohne Tiefbau umsetzen lässt."
 
-  # def start(), do: ~d[2024-03-04]
-  # def stop(), do: ~d[2024-11-22]
+  def start(), do: ~d[2027-01]
+  def stop(), do: ~d[2028-12]
   # def construction_site_id_hh(), do: [706_127]
 
   def type(), do: :intent
@@ -19,6 +19,8 @@ defmodule Data.Article.Blog.MaxBrauerAlleeSued do
 
   def links(_assigns) do
     [
+      {"Bauzeitraum", ~d[2026-12],
+       "https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1019100"},
       {"Baustopp wegen Schellfischtunnel", ~d[2025-08],
        "https://fragdenstaat.de/anfrage/braamkamp-alsterkrugchaussee-b-73-u-max-brauer-allee/#nachricht-1023336"},
       {"Lückenschluss Jessenstraße", ~d[2024-10],

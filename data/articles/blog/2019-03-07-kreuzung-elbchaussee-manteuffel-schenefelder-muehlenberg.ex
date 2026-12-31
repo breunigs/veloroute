@@ -9,8 +9,8 @@ defmodule Data.Article.Blog.KreuzungElbchausseeManteuffelSchenefelderMuehlenberg
       "Veloroute 1 wird im südlichen Blankenese meist Fahrradstraße; die Kreuzungen an Eichendorffstraße und Elbchaussee deutlich fahrradfreundlicher."
 
   def type(), do: :planned
-  def start(), do: ~d[2027-03]
-  def stop(), do: ~d[2027-09]
+  def start(), do: ~d[2027-03-01]
+  def stop(), do: ~d[2027-09-30]
 
   def tags(), do: ["radroute-1", "1", "A22", "A022.2", "A22.2"]
 
@@ -20,6 +20,8 @@ defmodule Data.Article.Blog.KreuzungElbchausseeManteuffelSchenefelderMuehlenberg
 
   def links(_assigns) do
     [
+      {"Bauzeitraum", ~d[2026-12],
+       "https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1019100"},
       {"Vierter Entwurf", ~d[2025-04],
        "https://sitzungsdienst-altona.hamburg.de/bi/vo020.asp?VOLFDNR=1016561"},
       {"geplante Änderungen für vierten Entwurf", ~d[2024-08],
