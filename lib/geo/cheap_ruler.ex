@@ -196,6 +196,37 @@ defmodule Geo.CheapRuler do
     }
   end
 
+  @doc ~S"""
+  Shrinks the bounding box so it fits within the given limit. Returns nil if the
+  two do not overlap.
+
+  ## Examples
+
+      iex> Geo.CheapRuler.clamp_bbox(
+      ...>   %Geo.BoundingBox{min_lon: 0, min_lat: 0, max_lon: 4.5, max_lat: 7.1},
+      ...>   %Geo.BoundingBox{min_lon: 1, min_lat: -1, max_lon: 3, max_lat: 5}
+      ...> )
+      %Geo.BoundingBox{min_lon: 1, min_lat: 0, max_lon: 3, max_lat: 5}
+
+      iex> Geo.CheapRuler.clamp_bbox(
+      ...>   %Geo.BoundingBox{min_lon: 0, min_lat: 0, max_lon: 1, max_lat: 1},
+      ...>   %Geo.BoundingBox{min_lon: 2, min_lat: 2, max_lon: 3, max_lat: 3}
+      ...> )
+      nil
+  """
+  @spec clamp_bbox(Geo.BoundingBox.t(), Geo.BoundingBox.like()) :: Geo.BoundingBox.t() | nil
+  def clamp_bbox(%Geo.BoundingBox{} = bbox, limit) do
+    clamped = %Geo.BoundingBox{
+      min_lon: max(bbox.min_lon, limit.min_lon),
+      min_lat: max(bbox.min_lat, limit.min_lat),
+      max_lon: min(bbox.max_lon, limit.max_lon),
+      max_lat: min(bbox.max_lat, limit.max_lat)
+    }
+
+    if clamped.min_lon <= clamped.max_lon && clamped.min_lat <= clamped.max_lat,
+      do: clamped
+  end
+
   # as per https://wiki.openstreetmap.org/wiki/Zoom_levels#Distance_per_pixel_math
   @zoom_factor 40_075_016.686 * @cos1
   @spec center_zoom_to_bounds(%{lat: number, lon: number, zoom: number}) :: Geo.BoundingBox.t()
