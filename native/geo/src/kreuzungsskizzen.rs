@@ -698,6 +698,7 @@ fn cleanup(input_path: &str, output_path: &str) -> Result<String, Box<dyn std::e
                     *v = (*v * precision).round() / precision;
                 }
             }
+            line.dedup();
         }
     });
     geojson.features.par_iter_mut().for_each(|f| {
